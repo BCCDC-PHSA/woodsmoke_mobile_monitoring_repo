@@ -40,7 +40,33 @@ install.packages(c(
 The app uses PhantomJS to save maps as images. If it's missing, `app.R`
 installs it the first time the app starts.
 
-## 4. Install the Markdown linter
+## 4. Install the R formatter and linter
+
+The project formats R code with [Air](https://posit-dev.github.io/air/) and
+lints it with [lintr](https://lintr.r-lib.org/). Install Air:
+
+```bash
+curl -LsSf \
+  https://github.com/posit-dev/air/releases/latest/download/air-installer.sh \
+  | sh
+```
+
+Install lintr from an R session:
+
+```r
+install.packages("lintr")
+```
+
+Run both from the root of the repository before committing R changes:
+
+```bash
+air format .
+Rscript -e 'lintr::lint_dir()'
+```
+
+The settings are in `air.toml` and `.lintr`.
+
+## 5. Install the Markdown linter
 
 The project uses
 [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2). It needs
@@ -58,7 +84,7 @@ markdownlint-cli2
 
 The settings are in `.markdownlint-cli2.jsonc`.
 
-## 5. Run the app
+## 6. Run the app
 
 From the root of the repository:
 
