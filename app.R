@@ -3,8 +3,6 @@
 library(shiny)
 library(sp)
 library(raster)
-library(maptools)
-library(rgdal)
 library(htmlwidgets)
 library(GISTools)
 library(RColorBrewer)
