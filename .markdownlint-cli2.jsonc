@@ -1,0 +1,8 @@
+{
+  // Run `markdownlint-cli2` from the repo root to lint all Markdown files.
+  "globs": ["**/*.md"],
+  // Standard license text, kept as is.
+  "ignores": ["LICENSE.md"],
+  // Skip files ignored by Git.
+  "gitignore": true
+}
