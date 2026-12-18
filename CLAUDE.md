@@ -3,8 +3,6 @@
 This file provides guidance to Claude Code (claude.ai/code)
 when working with code in this repository.
 
-- Don't edit CLAUDE.md without asking first.
-
 ## Git rules
 
 - Never automatically commit. Ask for permission.
