@@ -367,7 +367,7 @@ all_trip_data <- reactive({
   }
   if (input$max_long) {
     trip_df <- trip_df %>%
-      filter(Latitude <= input$max_long_num)
+      filter(Longitude <= input$max_long_num)
   }
 
   trip_df
