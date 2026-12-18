@@ -16,6 +16,12 @@ library(mapview)
 library(webshot)
 select <- dplyr::select
 extract <- raster::extract
+
+# Use the standard WGS84-NAD83 conversion for all of BC. Loading raster turns on
+# downloads of regional correction grids, and PROJ then applies Alberta's to
+# Golden.
+sf::sf_proj_network(FALSE)
+
 if (is.null(suppressMessages(webshot:::find_phantom()))) {
   webshot::install_phantomjs()
 }

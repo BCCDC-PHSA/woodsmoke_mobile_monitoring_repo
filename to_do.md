@@ -2,37 +2,6 @@
 
 ## Open Questions
 
-### Which coordinate conversion should the app use after the upgrade?
-
-The app runs on R 4.6.2 with current packages and no code changes. Compared
-with the 2022 version, 10 of 15 test cases match. The other 5, all for Golden,
-differ slightly:
-
-| Community | Result | Map cells that change colour |
-| --- | --- | --- |
-| Pemberton | All 5 cases match | None |
-| Whistler | All 5 cases match | None |
-| Golden, PM2.5 | Small differences | 0.6% |
-| Golden, Delta C | Small differences | 1.6% |
-| Golden, Delta C with minimum latitude | Small differences | 5.7% |
-
-**Cause:** the new packages convert GPS points (WGS84) to BC Albers (NAD83)
-differently, which moves a test point near Golden by about half a metre. Some
-readings then fall in a neighbouring map cell. Forcing the old conversion made
-the two Golden cases tested (Delta C and PM2.5, all trips) match.
-
-**Options:**
-
-- **Keep the old conversion (recommended):** a small change in
-  `reactive_spatial.R`. New Golden maps stay consistent with published ones.
-- **Accept the new conversion:** no code change, but new Golden maps differ
-  slightly from published ones.
-
-Half a metre is small compared with the map cells (about 33 m) and normal GPS
-error, so neither option is meaningfully more accurate.
-
-**Once decided:** rerun the 15 cases, then create `renv.lock`.
-
 ### Should the night map's legend use night trips only?
 
 On the "Night trips" map, the concentrations in the legend are calculated from
@@ -54,8 +23,39 @@ removed, the background stops loading. Consider a shared account.
 
 ## Tasks
 
+- [ ] Replace the outdated `+init=epsg:` codes in `reactive_spatial.R`, which
+  cause a deprecation warning.
 - [ ] Check the app in a browser on R 4.6.2 with the new packages:
   - [ ] The map displays correctly.
   - [ ] The PNG download works.
   - [ ] The PDF download works. Both downloads rely on PhantomJS, which is no
     longer maintained.
+
+## Resolved Questions
+
+### Which coordinate conversion should the app use after the upgrade?
+
+**Decision (2026-12-18):** use the standard conversion between WGS84 and NAD83,
+as the 2022 version did. `app.R` now turns off PROJ's grid downloads with
+`sf::sf_proj_network(FALSE)`.
+
+**Problem:** on R 4.6.2 with current packages, 10 of 15 test cases matched the
+2022 version. The 5 for Golden differed slightly, with up to 5.7% of map cells
+changing colour.
+
+**Cause:** loading `raster` turns on downloads of regional correction grids.
+PROJ then applied a grid meant for Alberta (`ca_nrc_ABCSRSV4.tif`) to Golden,
+which is in BC but inside the grid's rectangle. This moved a test point near
+Golden by about half a metre.
+
+**Why the standard conversion:**
+
+- It is valid for all of Canada (stated accuracy 4 m), and treats every
+  community the same way.
+- It doesn't depend on a download, so results are the same on every computer.
+
+It isn't exact: in BC the two systems differ by roughly 1 to 1.5 m. That is
+small compared with the map cells (about 33 m) and normal GPS error.
+
+**Result:** all 15 cases now match the 2022 version to within one part in a
+million.

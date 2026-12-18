@@ -14,8 +14,9 @@ The `test_data/` folder is ignored by Git, so it isn't included in the clone.
 
 ## 2. Install R and the system libraries
 
-Install [R](https://cran.r-project.org/), then the libraries that the spatial
-and graphics packages need to compile:
+Install [R](https://cran.r-project.org/) 4.6.2, the version the project uses.
+[rig](https://github.com/r-lib/rig) can install it alongside other versions.
+Then install the libraries that the spatial and graphics packages need:
 
 ```bash
 sudo apt update
@@ -27,15 +28,15 @@ sudo apt install build-essential libgdal-dev libgeos-dev libproj-dev \
 
 ## 3. Install the R packages
 
-In an R session, install the packages the app uses:
+The project uses [renv](https://rstudio.github.io/renv/) to give everyone the
+same package versions, which are listed in `renv.lock`. Start R in the root of
+the repository. The first time, renv installs itself. Then run:
 
 ```r
-install.packages(c(
-  "shiny", "sp", "raster", "htmlwidgets", "GISTools", "RColorBrewer",
-  "hexbin", "Cairo", "gridExtra", "tidyverse", "stringr", "lubridate",
-  "leaflet", "mapview", "webshot"
-))
+renv::restore()
 ```
+
+This installs the packages into a library used only by this project.
 
 The app uses PhantomJS to save maps as images. If it's missing, `app.R`
 installs it the first time the app starts.
@@ -51,11 +52,7 @@ curl -LsSf \
   | sh
 ```
 
-Install lintr from an R session:
-
-```r
-install.packages("lintr")
-```
+lintr is installed with the other R packages in step 3.
 
 Run both from the root of the repository before committing R changes:
 
