@@ -197,16 +197,15 @@ in_aeth_data <- reactive({
       UV_C = UV_C / 1000,
       BC = BC / 1000,
       deltaC = deltaC / 1000,
-      Latitude = ifelse(!is.na(NS) & NS == "S", Latitude * -1, Latitude),
-      Lat_degs = as.numeric(substr(Latitude, 1, 2)),
-      Lat_mins = as.numeric(substring(Latitude, 3, 4)) / 60,
-      Lat_secs = (as.numeric(substring(Latitude, 5, 12)) * 60) / 3600,
-      Latitude = Lat_degs + Lat_mins + Lat_secs,
-      Longitude = ifelse(!is.na(EW) & EW == "W", Longitude * -1, Longitude),
-      Long_degs = as.numeric(substr(Longitude, 2, 4)),
-      Long_mins = as.numeric(substring(Longitude, 5, 6)) / 60,
-      Long_secs = (as.numeric(substring(Longitude, 7, 14)) * 60) / 3600,
-      Longitude = (Long_degs + Long_mins + Long_secs) * -1
+      # GPS positions are degrees and minutes together (5117.7983 is 51 degrees,
+      # 17.7983 minutes). The GPS records 0 when it has no position.
+      Latitude = na_if(Latitude, 0),
+      Longitude = na_if(Longitude, 0),
+      Latitude = Latitude %/% 100 + (Latitude %% 100) / 60,
+      Latitude = ifelse(!is.na(NS) & NS == "S", -Latitude, Latitude),
+      Longitude = Longitude %/% 100 + (Longitude %% 100) / 60,
+      # Treat longitudes as west unless they are marked as east
+      Longitude = ifelse(!is.na(EW) & EW == "E", Longitude, -Longitude)
     ) %>%
     select(DateTime, Latitude, Longitude, Altitude, UV_C, BC, deltaC, Trip)
 })

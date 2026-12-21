@@ -69,7 +69,7 @@ the review. Findings marked "not tested" come from reading the code only.
 - [ ] **Downloaded maps can have a missing or wrong variable name**
   (`app.R`, lines 334 and 355). Without Nephelometer data, the name is
   `Golden_Map__AllTrips.png`. Fix: use the same variable check as the map.
-- [ ] **Readings are dropped when the GPS position is on a whole minute**
+- [x] **Readings are dropped when the GPS position is on a whole minute**
   (`reactive_load_clean.R`, lines 198 and 203). This affects 9 of 66,652
   readings in the Golden data. Fix: calculate degrees and minutes from the
   absolute value of the number, then apply the sign.
