@@ -5,6 +5,46 @@ trip_time <- function(date, time) {
   as.POSIXct(paste(date, time), format = "%Y-%m-%d %H:%M")
 }
 
+# Get the names of uploaded files that don't start with
+# Trip<number>_<instrument>_YYYYMMDD
+bad_file_names <- function(file_names, instrument) {
+  pattern <- paste0("^Trip[1-9][0-9]*_", instrument, "_20[0-9]{6}")
+  file_names[!grepl(pattern, file_names)]
+}
+
+# Describe any uploaded files without a trip in TripList.csv, and trips without
+# a file
+unmatched_trips_note <- function(file_names, instrument) {
+  # Problems with the trip list itself are reported in its own section
+  trip_list <- tryCatch(in_trip_list(), error = function(e) NULL)
+  if (is.null(trip_list)) {
+    return("")
+  }
+
+  file_trips <- sub("^Trip([0-9]+)_.*", "\\1", file_names)
+  extra_files <- file_names[!file_trips %in% trip_list$Trip]
+  missing_trips <- setdiff(trip_list$Trip, file_trips)
+
+  paste0(
+    if (length(extra_files) > 0) {
+      paste0(
+        " Not used, because the trip is not in TripList.csv: ",
+        paste(extra_files, collapse = ", "),
+        "."
+      )
+    },
+    if (length(missing_trips) > 0) {
+      paste0(
+        " No ",
+        instrument,
+        " file for trip(s): ",
+        paste(missing_trips, collapse = ", "),
+        "."
+      )
+    }
+  )
+}
+
 in_trip_list <- reactive({
   inFile <- input$trip_list
 
@@ -27,6 +67,24 @@ in_trip_list <- reactive({
     need(
       all(grepl("20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]", trip_data$Date)) == T,
       "Check date format in TripList.csv. The Date column must be formatted as MM/DD/YYYY."
+    ),
+    need(
+      all(grepl("^[1-9][0-9]*$", trip_data$Trip)) &&
+        !anyDuplicated(trip_data$Trip),
+      "The Trip column in TripList.csv must have a different whole number for each trip, such as 1, 2, 3."
+    )
+  )
+
+  bad_times <- is.na(trip_time(trip_data$Date, trip_data$Start)) |
+    is.na(trip_time(trip_data$Date, trip_data$End))
+  validate(
+    need(
+      !any(bad_times),
+      paste0(
+        "Check the Start and End times in TripList.csv. They are blank or not formatted as HH:MM for trip(s): ",
+        paste(trip_data$Trip[bad_times], collapse = ", "),
+        "."
+      )
     )
   )
 
@@ -37,21 +95,14 @@ in_aeth_data <- reactive({
   inFile <- input$AETH_data
 
   req(inFile)
+  bad_names <- bad_file_names(inFile[["name"]], "AE33")
   validate(
     need(
-      all(unlist(lapply(inFile[["name"]], function(x) {
-        grepl(
-          paste0(
-            "Trip",
-            "[0-9][0-9]*",
-            "_AE33_",
-            "20[0-9][0-9][0-9][0-9][0-9][0-9]"
-          ),
-          x
-        )
-      }))) !=
-        F,
-      "Check that Aethalometer file names are formatted correctly"
+      length(bad_names) == 0,
+      paste0(
+        "Aethalometer file names must start like Trip1_AE33_YYYYMMDD, with no zeros before the trip number. Check: ",
+        paste(bad_names, collapse = ", ")
+      )
     )
   )
 
@@ -66,6 +117,17 @@ in_aeth_data <- reactive({
     )
   )
   names(aeth_data) <- inFile[["name"]]
+
+  wrong_columns <- names(aeth_data)[map_int(aeth_data, ncol) != 82]
+  validate(
+    need(
+      length(wrong_columns) == 0,
+      paste0(
+        "Aethalometer files must have 82 columns, including the GPS columns. Check: ",
+        paste(wrong_columns, collapse = ", ")
+      )
+    )
+  )
 
   aeth_data <- aeth_data %>%
     map(
@@ -214,21 +276,14 @@ in_neph_data <- reactive({
   inFile <- input$NEPH_data
 
   req(inFile)
+  bad_names <- bad_file_names(inFile[["name"]], "NEPH")
   validate(
     need(
-      all(unlist(lapply(inFile[["name"]], function(x) {
-        grepl(
-          paste0(
-            "Trip",
-            "[0-9][0-9]*",
-            "_NEPH_",
-            "20[0-9][0-9][0-9][0-9][0-9][0-9]"
-          ),
-          x
-        )
-      }))) !=
-        F,
-      "Check that Nephelometer file names are formatted correctly"
+      length(bad_names) == 0,
+      paste0(
+        "Nephelometer file names must start like Trip1_NEPH_YYYYMMDD, with no zeros before the trip number. Check: ",
+        paste(bad_names, collapse = ", ")
+      )
     )
   )
 

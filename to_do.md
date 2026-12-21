@@ -43,7 +43,7 @@ the review. Findings marked "not tested" come from reading the code only.
   (`reactive_load_clean.R`, line 275). If `TripList.csv` skips a number or is
   out of order, trips get the wrong times or disappear from the map.
   Fix: use the Trip column. *Not tested.*
-- [ ] **File names such as `Trip01_AE33_...` are accepted but never matched**
+- [x] **File names such as `Trip01_AE33_...` are accepted but never matched**
   (`reactive_load_clean.R`, lines 37 and 215). The trip is left out without a
   warning. Fix: make the name check stricter, and list any files and trips that
   don't match.
@@ -82,12 +82,12 @@ the review. Findings marked "not tested" come from reading the code only.
   start.
 - [x] **A trip with negative readings but no zero or positive ones fails**
   (`func_clean.R`, line 39). Fix: set those readings to NA.
-- [ ] **A blank Start or End time in `TripList.csv` fails**
+- [x] **A blank Start or End time in `TripList.csv` fails**
   (`reactive_load_clean.R`, line 280). The file is still reported as "Uploaded
   correctly." Fix: check the times on upload and show a clear message.
 - [ ] **"Night trips" fails when there are no night trips**
   (`reactive_spatial.R`, line 121). Fix: show a clear message.
-- [ ] **Aethalometer files without GPS columns give an unclear error**
+- [x] **Aethalometer files without GPS columns give an unclear error**
   (`reactive_load_clean.R`, line 67). Fix: check for 82 columns and name the
   file that has the problem.
 - [ ] **A map downloaded before the on-screen map has loaded may be blank**

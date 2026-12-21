@@ -375,12 +375,18 @@ server <- function(input, output) {
   })
   output$inputaeth <- renderText({
     if ("data.frame" %in% class(in_aeth_data())) {
-      "Uploaded correctly."
+      paste0(
+        "Uploaded correctly.",
+        unmatched_trips_note(input$AETH_data$name, "AE33")
+      )
     }
   })
   output$inputneph <- renderText({
     if ("data.frame" %in% class(in_neph_data())) {
-      "Uploaded correctly."
+      paste0(
+        "Uploaded correctly.",
+        unmatched_trips_note(input$NEPH_data$name, "NEPH")
+      )
     }
   })
   output$inputfslat <- renderText({
