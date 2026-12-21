@@ -1,5 +1,10 @@
 # These reactive conductors load and clean the data input to the fileInputs on the UI
 
+# Combine a trip's date with a time of day from TripList.csv
+trip_time <- function(date, time) {
+  as.POSIXct(paste(date, time), format = "%Y-%m-%d %H:%M")
+}
+
 in_trip_list <- reactive({
   inFile <- input$trip_list
 
@@ -272,15 +277,14 @@ all_trip_data <- reactive({
   trip_df <- list()
 
   for (i in 1:nrow(in_trip_list())) {
-    trip <- paste0("Trip", i)
     current_info <- in_trip_list()[i, ]
+    trip <- paste0("Trip", current_info$Trip)
 
-    # Extract Trip Times and convert to POSIXct, adjusting date if time is after midnight
-    start.time <- paste0(current_info$Date, ' ', current_info$Start)
-    start.time <- as.POSIXct(start.time, format = "%Y-%m-%d %H:%M")
-    end.time <- paste0(current_info$Date, ' ', current_info$End)
-    end.time <- as.POSIXct(end.time, format = "%Y-%m-%d %H:%M")
-    if (hour(end.time) < 6) {
+    # Extract Trip Times and convert to POSIXct, adding a day if the trip ends
+    # after midnight
+    start.time <- trip_time(current_info$Date, current_info$Start)
+    end.time <- trip_time(current_info$Date, current_info$End)
+    if (end.time < start.time) {
       end.time <- end.time + 86400
     }
 

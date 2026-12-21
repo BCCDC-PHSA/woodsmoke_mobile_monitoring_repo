@@ -36,7 +36,8 @@ Replace.Negatives.Closest.Positive <- function(
 
       # if the closest positive value is within the defined Max.Distance,
       #       replace the data value with that closest positive value, otherwise replace with NA
-      if (Distance <= Max.Distance) {
+      #       (Distance is empty if there are no zero or positive values at all)
+      if (length(Distance) > 0 && Distance <= Max.Distance) {
         Vector[i] <- Vector[Closest.Positive.Position]
         Replaced.Pos.Counter <- Replaced.Pos.Counter + 1
       } else {

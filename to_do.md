@@ -31,6 +31,69 @@ removed, the background stops loading. Consider a shared account.
   - [ ] The PDF download works. Both downloads rely on PhantomJS, which is no
     longer maintained.
 
+## Code Review Findings
+
+From a review of the whole project on 2026-12-18. All of these problems were
+there before the R upgrade. Ticked findings are fixed; line numbers are from
+the review. Findings marked "not tested" come from reading the code only.
+
+### Wrong or misleading results
+
+- [x] **Trips are matched by row position, not trip number**
+  (`reactive_load_clean.R`, line 275). If `TripList.csv` skips a number or is
+  out of order, trips get the wrong times or disappear from the map.
+  Fix: use the Trip column. *Not tested.*
+- [ ] **File names such as `Trip01_AE33_...` are accepted but never matched**
+  (`reactive_load_clean.R`, lines 37 and 215). The trip is left out without a
+  warning. Fix: make the name check stricter, and list any files and trips that
+  don't match.
+- [ ] **Legend concentrations don't match the Z scores when a latitude or
+  longitude filter is on** (`reactive_conversions.R`, lines 40 and 52). Z scores
+  are calculated before filtering, but the legend's mean and SD after it.
+  Decide which is intended, along with the night map legend question above.
+  *Not tested.*
+- [ ] **Trips with no Nephelometer data count towards the 75% coverage rule**
+  (`reactive_spatial.R`, line 128). The PM2.5 map can lose cells, or fail if
+  many trips have no file. Fix: count only trips with data for the mapped
+  variable. *Not tested.*
+- [ ] **Old Nephelometer files can be used while the upload box looks empty**
+  (`app.R`, line 240). This can happen after unticking and re-ticking the
+  Nephelometer box. Fix: hide the upload box instead of recreating it.
+  *Not tested.*
+- [ ] **The fixed site stays on the map after its box is unticked**
+  (`reactive_spatial.R`, lines 187 and 309). Fix: also check
+  `input$include_fixed_site`. *Not tested.*
+- [ ] **A fixed site outside the data range is still mapped**, with "NA" in the
+  legend (`reactive_spatial.R`, line 398). Fix: leave out the marker when the
+  coordinates are invalid.
+- [ ] **Downloaded maps can have a missing or wrong variable name**
+  (`app.R`, lines 334 and 355). Without Nephelometer data, the name is
+  `Golden_Map__AllTrips.png`. Fix: use the same variable check as the map.
+- [ ] **Readings are dropped when the GPS position is on a whole minute**
+  (`reactive_load_clean.R`, lines 198 and 203). This affects 9 of 66,652
+  readings in the Golden data. Fix: calculate degrees and minutes from the
+  absolute value of the number, then apply the sign.
+
+### Errors that stop the map
+
+- [x] **Trips that end at 06:00 or later the next day fail**
+  (`reactive_load_clean.R`, line 283). Also, a trip from 01:00 to 03:00 is
+  treated as 26 hours long. Fix: add a day only when the end is before the
+  start.
+- [x] **A trip with negative readings but no zero or positive ones fails**
+  (`func_clean.R`, line 39). Fix: set those readings to NA.
+- [ ] **A blank Start or End time in `TripList.csv` fails**
+  (`reactive_load_clean.R`, line 280). The file is still reported as "Uploaded
+  correctly." Fix: check the times on upload and show a clear message.
+- [ ] **"Night trips" fails when there are no night trips**
+  (`reactive_spatial.R`, line 121). Fix: show a clear message.
+- [ ] **Aethalometer files without GPS columns give an unclear error**
+  (`reactive_load_clean.R`, line 67). Fix: check for 82 columns and name the
+  file that has the problem.
+- [ ] **A map downloaded before the on-screen map has loaded may be blank**
+  (`reactive_spatial.R`, line 446). Fix: use the default centre and zoom until
+  the map is ready. *Not tested.*
+
 ## Resolved Questions
 
 ### Which coordinate conversion should the app use after the upgrade?
