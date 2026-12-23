@@ -189,24 +189,28 @@ trip_polygons_high <- reactive({
   high
 })
 
-fixed_site_value <- reactive({
-  if (is.null(input$fixed_site_long) & is.null(input$fixed_site_lat)) {
-    fixed_site_long <- 0
-    fixed_site_lat <- 0
-  } else {
-    fixed_site_long <- input$fixed_site_long
-    fixed_site_lat <- input$fixed_site_lat
+# The coordinates of the fixed site, or NULL if its box is unticked or the
+# coordinates haven't been entered. Shiny keeps the last coordinates after the
+# box is unticked, so the box has to be checked too.
+fixed_site_coords <- reactive({
+  long <- input$fixed_site_long
+  lat <- input$fixed_site_lat
+
+  if (!input$include_fixed_site || is.null(long) || is.null(lat)) {
+    return(NULL)
+  }
+  if (is.na(long) || is.na(lat) || long == 0 || lat == 0) {
+    return(NULL)
   }
 
-  if (
-    fixed_site_long != 0 &
-      fixed_site_lat != 0 &
-      !is.na(fixed_site_long) &
-      !is.na(fixed_site_lat)
-  ) {
+  data.frame(long = long, lat = lat)
+})
+
+fixed_site_value <- reactive({
+  if (!is.null(fixed_site_coords())) {
     # Convert fixed site coordinates to match raster layer
     fs.location <- SpatialPoints(
-      cbind(fixed_site_long, fixed_site_lat),
+      fixed_site_coords(),
       proj4string = CRS("+proj=longlat +datum=WGS84")
     )
     fs.location <- spTransform(fs.location, CRS("EPSG:3005"))
@@ -317,21 +321,6 @@ leaflet_trip_map <- reactive({
   ))
   pal <- colorFactor(palette = YlOrBr, domain = polygons_df[["Z_binned"]])
 
-  if (is.null(input$fixed_site_long) & is.null(input$fixed_site_lat)) {
-    fixed_site_long <- 0
-    fixed_site_lat <- 0
-  } else {
-    fixed_site_long <- input$fixed_site_long
-    fixed_site_lat <- input$fixed_site_lat
-  }
-
-  fixed_site_df <- data.frame(
-    long = fixed_site_long,
-    lat = fixed_site_lat,
-    type = factor("Fixed Site Monitor")
-  )
-  pal2 <- colorFactor(palette = c("#000000"), domain = fixed_site_df$type)
-
   tag.map.title <- tags$style(HTML(
     "
     .leaflet-control.map-title { 
@@ -406,12 +395,11 @@ leaflet_trip_map <- reactive({
       position = "bottomleft"
     )
 
-  if (
-    fixed_site_long != 0 &
-      fixed_site_lat != 0 &
-      !is.na(fixed_site_long) &
-      !is.na(fixed_site_lat)
-  ) {
+  if (!is.null(fixed_site_coords())) {
+    fixed_site_df <- fixed_site_coords()
+    fixed_site_df$type <- factor("Fixed Site Monitor")
+    pal2 <- colorFactor(palette = c("#000000"), domain = fixed_site_df$type)
+
     final_map <- final_map %>%
       addCircleMarkers(
         data = fixed_site_df,

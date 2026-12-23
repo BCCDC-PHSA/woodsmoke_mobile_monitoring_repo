@@ -75,9 +75,9 @@ the review. Findings marked "not tested" come from reading the code only.
   (`app.R`, line 240). This can happen after unticking and re-ticking the
   Nephelometer box. Fix: hide the upload box instead of recreating it.
   *Not tested.*
-- [ ] **The fixed site stays on the map after its box is unticked**
+- [x] **The fixed site stays on the map after its box is unticked**
   (`reactive_spatial.R`, lines 187 and 309). Fix: also check
-  `input$include_fixed_site`. *Not tested.*
+  `input$include_fixed_site`.
 - [ ] **A fixed site outside the data range is still mapped**, with "NA" in the
   legend (`reactive_spatial.R`, line 398). Fix: leave out the marker when the
   coordinates are invalid.

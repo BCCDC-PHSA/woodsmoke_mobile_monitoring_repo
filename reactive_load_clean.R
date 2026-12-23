@@ -434,6 +434,7 @@ all_trip_data <- reactive({
 
 # Reactive function to check fixed site latitude falls within the data
 in_fs_lat <- reactive({
+  req(input$include_fixed_site)
   inFile <- input$fixed_site_lat
   req(inFile)
 
@@ -453,6 +454,7 @@ in_fs_lat <- reactive({
 
 # Reactive function to check fixed site longitude falls within the data
 in_fs_long <- reactive({
+  req(input$include_fixed_site)
   inFile <- input$fixed_site_long
   req(inFile)
 
