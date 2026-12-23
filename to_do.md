@@ -8,6 +8,27 @@ On the "Night trips" map, the concentrations in the legend are calculated from
 all trips, including daytime ones (`pm25_convert` in `reactive_conversions.R`).
 This may be deliberate. Check with someone who knows the method.
 
+### Should the maps allow for the lag between the two instruments?
+
+Peaks in the Nephelometer readings come later than the matching peaks in the
+Aethalometer readings. The app matches both to GPS positions by the exact
+second, so high spots could be in the wrong place on at least one of the maps.
+At 30 km/h, 75 seconds is about 600 m.
+
+Estimated lag for each trip, from the best correlation between the two
+instruments (2026-12-23):
+
+| Community | Lowest | Median | Highest |
+| --- | --- | --- | --- |
+| Golden (2018) | 12 s | 24 s | 39 s |
+| Pemberton (2017) | 18 s | 72 s | 120 s |
+| Whistler (2017) | 24 s | 75 s | 204 s |
+
+These are rough estimates, and some of the correlations are weak. The cause
+could be clocks that don't agree, or one instrument responding more slowly. It
+isn't known which instrument is off, and the clock of the separate GPS used in
+2017 couldn't be checked. Ask someone who knows the equipment.
+
 ### Who should own the Mapbox account?
 
 The map background uses a public access token tied to one person's Mapbox
