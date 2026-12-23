@@ -54,6 +54,21 @@ removed, the background stops loading. Consider a shared account.
   moment, the only ways are to upload different files or reload the page. This
   affects all three upload boxes in `app.R`.
 
+## Deployment to Posit Connect Cloud
+
+- [ ] Decide who should own the Mapbox account (see the open question above).
+- [ ] Push the latest commits to GitHub, if deploying from there.
+- [ ] Check that Connect Cloud accepts R 4.6.2, the version in `renv.lock`. On
+  2026-12-23, its
+  [documentation](https://docs.posit.co/connect-cloud/user/platform/r.html)
+  listed support up to 4.6.0. If 4.6.2 fails, switch the project to 4.6.0.
+- [ ] Deploy using `renv.lock`. Don't add a `manifest.json` to the root of the
+  repository, because Connect Cloud would then ignore `renv.lock`. The one in
+  `legacy/` is from the 2022 deployment.
+- [ ] Test the deployed app:
+  - [ ] A full set of trips uploads and maps without running out of memory.
+  - [ ] The PNG and PDF downloads work, and their fonts look right.
+
 ## Code Review Findings
 
 From a review of the whole project on 2026-12-18. All of these problems were
