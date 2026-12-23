@@ -95,7 +95,28 @@ the review. Findings marked "not tested" come from reading the code only.
   longitude filter is on** (`reactive_conversions.R`, lines 40 and 52). Z scores
   are calculated before filtering, but the legend's mean and SD after it.
   Decide which is intended, along with the night map legend question above.
-  *Not tested.*
+
+  Confirmed on 2026-12-23. The same colour stands for a different concentration
+  when a filter is on. For example, with Delta C for all eight Golden trips:
+
+  | Filter | Legend value at Z = 0 | Mean Z score of the readings left |
+  | --- | --- | --- |
+  | None | 1.17 μg/m³ | 0.00 |
+  | Latitude 51.30 or more | 0.79 μg/m³ | -0.29 |
+  | Latitude 51.30 or less | 1.58 μg/m³ | 0.22 |
+
+  The fixed site's concentration is affected in the same way. Options:
+
+  - Use all the data for the legend. Colours mean the same concentration with or
+    without a filter, and the filter only hides part of the map. This is the
+    simpler fix.
+  - Calculate the Z scores from the filtered data too. Colours then show what is
+    high or low within the filtered area. This suits leaving out something
+    unrelated, such as the highway drive to Pemberton.
+
+  The choice depends on whether the filters are meant to hide part of the map,
+  or to remove readings that shouldn't count.
+
 - [x] **Trips with no Nephelometer data count towards the 75% coverage rule**
   (`reactive_spatial.R`, line 128). The PM2.5 map can lose cells, or fail if
   many trips have no file. Fix: count only trips with data for the mapped
