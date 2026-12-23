@@ -22,27 +22,6 @@ extract <- raster::extract
 # Golden.
 sf::sf_proj_network(FALSE)
 
-if (is.null(suppressMessages(webshot:::find_phantom()))) {
-  webshot::install_phantomjs()
-}
-
-# Save a map as a .png or .pdf file. PhantomJS can't read the settings file of
-# OpenSSL 3, so on Linux it is told to ignore it while the map is being saved.
-save_map <- function(map, file) {
-  if (Sys.info()[["sysname"]] == "Linux") {
-    old_conf <- Sys.getenv("OPENSSL_CONF", unset = NA)
-    Sys.setenv(OPENSSL_CONF = "/dev/null")
-    on.exit(
-      if (is.na(old_conf)) {
-        Sys.unsetenv("OPENSSL_CONF")
-      } else {
-        Sys.setenv(OPENSSL_CONF = old_conf)
-      }
-    )
-  }
-  mapshot(x = map, file = file)
-}
-
 # Load the Neph to PM2.5 conversions data
 load("data/Neph.to.BAM.PM25.Conversions.rdata")
 
@@ -267,6 +246,7 @@ server <- function(input, output) {
   source("reactive_spatial.R", local = TRUE)
   source("func_clean.R", local = TRUE)
   source("reactive_conversions.R", local = TRUE)
+  source("reactive_download.R", local = TRUE)
 
   # This function sets the condition for the conditional panel
   # If fileUploaded == true then the additional panels on the UI will show
@@ -389,7 +369,7 @@ server <- function(input, output) {
     filename = function() map_file_name(".png"),
 
     content = function(file) {
-      save_map(user_leaflet_map(), file)
+      save_map(file, is_png = TRUE)
     }
   )
 
@@ -397,7 +377,7 @@ server <- function(input, output) {
     filename = function() map_file_name(".pdf"),
 
     content = function(file) {
-      save_map(user_leaflet_map(), file)
+      save_map(file, is_png = FALSE)
     }
   )
 

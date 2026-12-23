@@ -274,7 +274,9 @@ addLegendCustom <- function(
   ))
 }
 
-leaflet_trip_map <- reactive({
+# The background, wording, colours and starting position of the map. These are
+# shared by the map on the Maps tab and the downloaded maps.
+map_details <- reactive({
   # Check this before calling any raster functions, which add their own text to
   # the message
   validate(
@@ -284,42 +286,79 @@ leaflet_trip_map <- reactive({
     )
   )
 
-  YlOrBr <- brewer.pal(n = 9, "YlOrBr")[2:9]
-  variable <- map_variable()
-  legend_label <- ifelse(variable == "Z.DC.log", "Delta C", "PM2.5 Estimate")
-  variable_label <- ifelse(
-    variable == "Z.DC.log",
-    "Aethalometer Map",
-    "Nephelometer Map"
-  )
-  map_title <- paste0(
-    unique(in_trip_list()$Community),
-    " <br> Mobile Monitoring <br> ",
-    variable_label
-  )
-  fixed_site_z_score <- ifelse(
-    !is.null(fixed_site_value()),
-    round(fixed_site_value(), 2),
-    NA
-  )
-  convert_column <- ifelse(variable == "Z.DC.log", "Var", "PMP")
-  var_values <- round(pm25_convert()[2:9, convert_column], 1)
-  pm_legend_val <- round(pm25_convert()[1, convert_column], 1)
+  is_delta_c <- map_variable() == "Z.DC.log"
+  legend_label <- if (is_delta_c) "Delta C" else "PM2.5 Estimate"
+  units <- "(\u03BCg/m\u00B3)"
 
-  polygons_df <- trip_polygons()
-  polygons_high_df <- trip_polygons_high()
-  mapbox_url <- paste0(
-    "https://api.mapbox.com/styles/v1/kathleenmclean/cjplrxlkx0fjy2sqnld49tuau/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoia2F0aGxlZW5tY2xlYW4iLCJhIjoiY2pvcWdlYjR6MDRxNTN4cWlsaWZwN3VnMiJ9.OzAnOe2DjHW9dmBuExCU8Q"
+  # Concentrations for the fixed site, then for Z scores of -1.5 to 1.5
+  convert_column <- if (is_delta_c) "Var" else "PMP"
+  concentrations <- round(pm25_convert()[1:8, convert_column], 1)
+  breaks <- concentrations[2:8]
+  z_breaks <- c("-1.5", "-1.0", "-0.5", "0.0", "0.5", "1.0", "1.5")
+
+  site_z_score <- fixed_site_value()
+  site_label <- if (is.null(site_z_score)) {
+    NULL
+  } else if (is.na(site_z_score)) {
+    "No data at this location"
+  } else {
+    paste0(
+      "Mean Z Score = ",
+      round(site_z_score, 2),
+      " / ",
+      legend_label,
+      " = ",
+      concentrations[1],
+      " ",
+      units
+    )
+  }
+
+  latitude <- all_trip_data()$Latitude
+  longitude <- all_trip_data()$Longitude
+
+  list(
+    tile_url = "https://api.mapbox.com/styles/v1/kathleenmclean/cjplrxlkx0fjy2sqnld49tuau/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1Ijoia2F0aGxlZW5tY2xlYW4iLCJhIjoiY2pvcWdlYjR6MDRxNTN4cWlsaWZwN3VnMiJ9.OzAnOe2DjHW9dmBuExCU8Q",
+    title = c(
+      paste(unique(in_trip_list()$Community), collapse = ", "),
+      "Mobile Monitoring",
+      if (is_delta_c) "Aethalometer Map" else "Nephelometer Map"
+    ),
+    description = if (is_delta_c) {
+      "This map shows the average spatial patterns captured by an Aethalometer \nwhich measures a signal specific to woodsmoke called 'Delta C'."
+    } else {
+      "This map shows the average spatial patterns captured by a Nephelometer \nwhich measures an estimate of total PM2.5 levels."
+    },
+    colors = brewer.pal(n = 9, "YlOrBr")[2:9],
+    legend_title = paste("Mean Z Score /", legend_label, units),
+    legend_labels = c(
+      paste0("< -1.5 / < ", breaks[1]),
+      paste0(
+        z_breaks[1:6],
+        " - ",
+        z_breaks[2:7],
+        " / ",
+        breaks[1:6],
+        " - ",
+        breaks[2:7]
+      ),
+      paste0("1.5 + / ", breaks[7], " +")
+    ),
+    site_label = site_label,
+    lat = mean(range(latitude, na.rm = TRUE)),
+    lng = mean(range(longitude, na.rm = TRUE)),
+    zoom = as.integer(input$mapzoom),
+    opacity = as.numeric(input$mapopacity)
   )
-  lat_center <- mean(c(
-    min(all_trip_data()$Latitude, na.rm = T) - 0.01,
-    max(all_trip_data()$Latitude, na.rm = T) + 0.01
-  ))
-  long_center <- mean(c(
-    min(all_trip_data()$Longitude, na.rm = T) - 0.01,
-    max(all_trip_data()$Longitude, na.rm = T) + 0.01
-  ))
-  pal <- colorFactor(palette = YlOrBr, domain = polygons_df[["Z_binned"]])
+})
+
+leaflet_trip_map <- reactive({
+  details <- map_details()
+  polygons_df <- trip_polygons()
+  pal <- colorFactor(
+    palette = details$colors,
+    domain = polygons_df[["Z_binned"]]
+  )
 
   tag.map.title <- tags$style(HTML(
     "
@@ -339,61 +378,37 @@ leaflet_trip_map <- reactive({
 
   title <- tags$div(
     tag.map.title,
-    HTML(map_title)
+    HTML(paste(details$title, collapse = " <br> "))
   )
 
   map_attr <- "&copy; <a href='https://www.mapbox.com/about/maps/'>Mapbox</a> &copy; <a href='http://www.openstreetmap.org/copyright'>OpenStreetMap</a> <strong><a href='https://www.mapbox.com/map-feedback/' target='_blank'>Improve this map</a></strong>"
 
   final_map <- leaflet() %>%
-    addTiles(urlTemplate = mapbox_url, attribution = map_attr) %>%
+    addTiles(urlTemplate = details$tile_url, attribution = map_attr) %>%
     setView(
-      lng = long_center,
-      lat = lat_center,
-      zoom = as.integer(input$mapzoom)
+      lng = details$lng,
+      lat = details$lat,
+      zoom = details$zoom
     ) %>%
     addPolygons(
       data = polygons_df,
       fillColor = ~ pal(Z_binned),
-      fillOpacity = input$mapopacity,
+      fillOpacity = details$opacity,
       stroke = F
     ) %>%
     addLegend(
       "topright",
-      colors = YlOrBr,
-      title = paste0(
-        "Mean Z Score / ",
-        legend_label,
-        " (",
-        "\u03BC",
-        "g/m",
-        "\u00B3",
-        ")"
-      ),
-      opacity = input$mapopacity,
-      labels = c(
-        paste0("  < -1.5          / < ", var_values[1]),
-        paste0("    -1.5 - -1.0   / ", var_values[1], " - ", var_values[2]),
-        paste0("    -1.0 - -0.5   / ", var_values[2], " - ", var_values[3]),
-        paste0("    -0.5 -  0.0   / ", var_values[3], " - ", var_values[4]),
-        paste0("     0.0 -  0.5   / ", var_values[4], " - ", var_values[5]),
-        paste0("     0.5 -  1.0   / ", var_values[5], " - ", var_values[6]),
-        paste0("     1.0 -  1.5   / ", var_values[6], " - ", var_values[7]),
-        paste0("     1.5 +        / ", var_values[7], " +")
-      )
+      colors = details$colors,
+      title = details$legend_title,
+      opacity = details$opacity,
+      labels = details$legend_labels
     ) %>%
     # addPolygons(data = polygons_high_df,
     #             fillColor = ~pal(Z_binned),
     #             fillOpacity = 0.9,
     #             stroke = F) %>%
     addControl(title, position = "topleft", className = "map-title") %>%
-    addControl(
-      ifelse(
-        variable == "Z.DC.log",
-        "This map shows the average spatial patterns captured by an Aethalometer \nwhich measures a signal specific to woodsmoke called 'Delta C'.",
-        "This map shows the average spatial patterns captured by a Nephelometer \nwhich measures an estimate of total PM2.5 levels."
-      ),
-      position = "bottomleft"
-    )
+    addControl(details$description, position = "bottomleft")
 
   if (!is.null(fixed_site_coords())) {
     fixed_site_df <- fixed_site_coords()
@@ -417,43 +432,9 @@ leaflet_trip_map <- reactive({
         shapes = c("circle"),
         borders = c("#000000"),
         opacity = 1,
-        labels = if (is.na(fixed_site_z_score)) {
-          "No data at this location"
-        } else {
-          paste0(
-            "Mean Z Score = ",
-            fixed_site_z_score,
-            " / ",
-            legend_label,
-            " = ",
-            pm_legend_val,
-            " (",
-            "\u03BC",
-            "g/m",
-            "\u00B3",
-            ")"
-          )
-        }
+        labels = details$site_label
       )
   }
 
   final_map
-})
-
-# This function gets the leaflet map for the downloaded file at the same
-# center and zoom as whatever the user has chosen in the viewing pane
-
-user_leaflet_map <- reactive({
-  # The viewing pane has no center and zoom until its map has loaded. Until
-  # then, use the map's default view.
-  if (is.null(input$map_center) || is.null(input$map_zoom)) {
-    return(leaflet_trip_map())
-  }
-
-  leaflet_trip_map() %>%
-    setView(
-      lng = input$map_center$lng,
-      lat = input$map_center$lat,
-      zoom = input$map_zoom
-    )
 })

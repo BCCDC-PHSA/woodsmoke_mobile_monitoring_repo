@@ -26,7 +26,7 @@ a value, or starting at the limits of the uploaded data.
 ### Who should own the Mapbox account?
 
 The map background uses a public access token tied to one person's Mapbox
-account (`mapbox_url` in `reactive_spatial.R`). If that account or token is
+account (`map_details` in `reactive_spatial.R`). If that account or token is
 removed, the background stops loading. Consider a shared account.
 
 ## Tasks
@@ -38,13 +38,11 @@ removed, the background stops loading. Consider a shared account.
   - [x] The map displays correctly.
   - [x] The PNG and PDF downloads work. Both failed at first, for two reasons:
     - PhantomJS can't read the OpenSSL 3 settings file on newer Linux systems.
-      `save_map` in `app.R` now works around this.
-    - Pandoc wasn't found when the app was started from a terminal. It's now
-      in `environment_setup.md`; RStudio includes its own copy.
-- [ ] Replace PhantomJS, which is no longer maintained, with the `webshot2`
-  package for the map downloads. It uses Chrome or Chromium instead. This
-  means adding packages, and replacing `mapshot` and the workaround in
-  `save_map`.
+    - Pandoc wasn't found when the app was started from a terminal.
+- [x] Replace PhantomJS, which is no longer maintained. The map downloads are now
+  drawn in R with `maptiles` and `ggplot2` (`reactive_download.R`), so they
+  don't need PhantomJS, pandoc or a web browser. `webshot2` was considered, but
+  it needs Chrome, which may need a paid plan on Posit Connect Cloud.
 - [x] Make it clearer on the Maps tab when a fixed site has no value or isn't
   shown:
   - [x] A site within the data range, but in a map cell with no data, has "NA"
