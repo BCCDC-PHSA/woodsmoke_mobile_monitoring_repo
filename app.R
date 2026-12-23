@@ -61,6 +61,24 @@ ui <- fluidPage(
            }
            "
       )
+    ),
+    # Shiny can't clear an upload box, so do it in the browser: cancel any
+    # upload that is still running, empty the box, and tell the app there are no
+    # files
+    tags$script(
+      HTML(
+        "function clearFiles() {
+           ['trip_list', 'AETH_data', 'NEPH_data'].forEach(function(id) {
+             var input = $('#' + id);
+             var uploader = input.data('currentUploader');
+             if (uploader) uploader.abort();
+             input.val('');
+             input.closest('.input-group').find('input[type=text]').val('');
+             $('#' + id + '_progress').css('visibility', 'hidden');
+             Shiny.setInputValue(id, null, {priority: 'event'});
+           });
+         }"
+      )
     )
   ),
 
@@ -103,6 +121,8 @@ ui <- fluidPage(
             accept = c("text/plain", ".txt")
           )
         ),
+
+        actionButton("clear_files", "Clear files", onclick = "clearFiles()"),
 
         checkboxInput(
           "include_fixed_site",
