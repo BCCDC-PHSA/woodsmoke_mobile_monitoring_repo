@@ -92,7 +92,17 @@ ui <- fluidPage(
         ),
 
         checkboxInput("include_NEPH", "Include Nephelometer data?", value = F),
-        uiOutput("NEPH_conditionalInput"),
+        # Hide this box rather than recreating it. A new box would look empty
+        # while the app still used the files uploaded earlier.
+        conditionalPanel(
+          condition = "input.include_NEPH",
+          fileInput(
+            "NEPH_data",
+            "Choose all Nephelometer .txt files:",
+            multiple = TRUE,
+            accept = c("text/plain", ".txt")
+          )
+        ),
 
         checkboxInput(
           "include_fixed_site",
@@ -251,17 +261,6 @@ server <- function(input, output) {
     return(test)
   })
   outputOptions(output, 'filesUploaded', suspendWhenHidden = FALSE)
-
-  output$NEPH_conditionalInput <- renderUI({
-    if (input$include_NEPH) {
-      fileInput(
-        "NEPH_data",
-        "Choose all Nethelometer .txt files:",
-        multiple = T,
-        accept = c("text/plain", ".txt")
-      )
-    }
-  })
 
   output$NEPH_conditionalInput_text <- renderUI({
     if (input$include_NEPH) {

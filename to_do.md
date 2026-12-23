@@ -78,10 +78,9 @@ the review. Findings marked "not tested" come from reading the code only.
   (`reactive_spatial.R`, line 128). The PM2.5 map can lose cells, or fail if
   many trips have no file. Fix: count only trips with data for the mapped
   variable.
-- [ ] **Old Nephelometer files can be used while the upload box looks empty**
+- [x] **Old Nephelometer files can be used while the upload box looks empty**
   (`app.R`, line 240). This can happen after unticking and re-ticking the
   Nephelometer box. Fix: hide the upload box instead of recreating it.
-  *Not tested.*
 - [x] **The fixed site stays on the map after its box is unticked**
   (`reactive_spatial.R`, lines 187 and 309). Fix: also check
   `input$include_fixed_site`.

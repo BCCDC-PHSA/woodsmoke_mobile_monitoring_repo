@@ -273,6 +273,7 @@ in_aeth_data <- reactive({
 })
 
 in_neph_data <- reactive({
+  req(input$include_NEPH)
   inFile <- input$NEPH_data
 
   req(inFile)
