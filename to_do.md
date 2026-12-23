@@ -114,9 +114,9 @@ the review. Findings marked "not tested" come from reading the code only.
 - [x] **Aethalometer files without GPS columns give an unclear error**
   (`reactive_load_clean.R`, line 67). Fix: check for 82 columns and name the
   file that has the problem.
-- [ ] **A map downloaded before the on-screen map has loaded may be blank**
+- [x] **A map downloaded before the on-screen map has loaded may be blank**
   (`reactive_spatial.R`, line 446). Fix: use the default centre and zoom until
-  the map is ready. *Not tested.*
+  the map is ready.
 
 ## Resolved Questions
 

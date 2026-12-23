@@ -440,6 +440,12 @@ leaflet_trip_map <- reactive({
 # center and zoom as whatever the user has chosen in the viewing pane
 
 user_leaflet_map <- reactive({
+  # The viewing pane has no center and zoom until its map has loaded. Until
+  # then, use the map's default view.
+  if (is.null(input$map_center) || is.null(input$map_zoom)) {
+    return(leaflet_trip_map())
+  }
+
   leaflet_trip_map() %>%
     setView(
       lng = input$map_center$lng,
