@@ -189,21 +189,15 @@ trip_polygons_high <- reactive({
   high
 })
 
-# The coordinates of the fixed site, or NULL if its box is unticked or the
-# coordinates haven't been entered. Shiny keeps the last coordinates after the
-# box is unticked, so the box has to be checked too.
+# The coordinates of the fixed site, or NULL if there is nothing to map: the box
+# is unticked, or the coordinates are blank or outside the data range.
+# in_fs_long and in_fs_lat check this, and stop with a silent error if there is
+# a problem.
 fixed_site_coords <- reactive({
-  long <- input$fixed_site_long
-  lat <- input$fixed_site_lat
-
-  if (!input$include_fixed_site || is.null(long) || is.null(lat)) {
-    return(NULL)
-  }
-  if (is.na(long) || is.na(lat) || long == 0 || lat == 0) {
-    return(NULL)
-  }
-
-  data.frame(long = long, lat = lat)
+  tryCatch(
+    data.frame(long = in_fs_long(), lat = in_fs_lat()),
+    shiny.silent.error = function(e) NULL
+  )
 })
 
 fixed_site_value <- reactive({
