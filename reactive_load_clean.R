@@ -45,6 +45,29 @@ unmatched_trips_note <- function(file_names, instrument) {
   )
 }
 
+# Describe any trips that aren't marked as Night or Day in TripList.csv
+night_day_note <- function(trip_list) {
+  entries <- trip_list$`Night/Day`
+  bad <- !entries %in% c("Night", "Day")
+  if (!any(bad)) {
+    return("")
+  }
+
+  paste0(
+    " Check the Night/Day column. These trips aren't marked Night or Day, so",
+    " they are left out of the \"Night trips\" map: ",
+    paste0(
+      "trip ",
+      trip_list$Trip[bad],
+      " (",
+      ifelse(is.na(entries[bad]), "blank", entries[bad]),
+      ")",
+      collapse = ", "
+    ),
+    "."
+  )
+}
+
 in_trip_list <- reactive({
   inFile <- input$trip_list
 
@@ -88,7 +111,9 @@ in_trip_list <- reactive({
     )
   )
 
-  trip_data
+  # Accept any capitalization of Night and Day, such as "night" or "NIGHT"
+  trip_data %>%
+    mutate(`Night/Day` = str_to_title(`Night/Day`))
 })
 
 in_aeth_data <- reactive({

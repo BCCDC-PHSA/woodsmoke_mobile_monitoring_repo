@@ -8,14 +8,6 @@ On the "Night trips" map, the concentrations in the legend are calculated from
 all trips, including daytime ones (`pm25_convert` in `reactive_conversions.R`).
 This may be deliberate. Check with someone who knows the method.
 
-### Should "Night" in the trip list be case-sensitive?
-
-The "Night trips" map only includes trips with exactly `Night` in the Night/Day
-column of `TripList.csv` (`trip_raster` and `leaflet_trip_map` in
-`reactive_spatial.R`). A trip marked `night` or `NIGHT` is left out without a
-warning. Options include ignoring case, or keeping the exact match and showing a
-message on upload when a value isn't `Night` or `Day`.
-
 ### What should the latitude and longitude filters start at?
 
 The filter boxes start at 0. Ticking the maximum latitude or minimum longitude
@@ -132,6 +124,13 @@ the review. Findings marked "not tested" come from reading the code only.
   the map is ready.
 
 ## Resolved Questions
+
+### Should "Night" in the trip list be case-sensitive?
+
+**Decision (2026-12-23):** no. Any capitalization of "Night" and "Day" is
+accepted in the Night/Day column of `TripList.csv` (`in_trip_list` in
+`reactive_load_clean.R`). Trips with any other entry, or a blank, are listed in
+a note when the file is uploaded, and are left out of the "Night trips" map.
 
 ### Which coordinate conversion should the app use after the upgrade?
 

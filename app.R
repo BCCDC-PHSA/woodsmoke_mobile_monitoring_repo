@@ -382,7 +382,7 @@ server <- function(input, output) {
   # Input data checks
   output$inputtriplist <- renderText({
     if ("data.frame" %in% class(in_trip_list())) {
-      "Uploaded correctly."
+      paste0("Uploaded correctly.", night_day_note(in_trip_list()))
     }
   })
   output$inputaeth <- renderText({
