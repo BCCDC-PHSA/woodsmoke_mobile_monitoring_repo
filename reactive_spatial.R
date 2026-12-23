@@ -10,10 +10,10 @@ create_raster <- reactive({
 
   # Convert to SpatialPoints with world epsg:4326
   coordinates(xtll) <- ~ Longitude + Latitude
-  proj4string(xtll) <- CRS("+init=epsg:4326")
+  proj4string(xtll) <- CRS("EPSG:4326")
 
   # convert CRS to EPSG:3005 (NAD83/BC Albers)
-  xtll2 <- spTransform(xtll, CRS("+init=epsg:3005"))
+  xtll2 <- spTransform(xtll, CRS("EPSG:3005"))
 
   # Take the extent from the previous result and round to nearest 10m
   xtll2ext <- vapply(extent(xtll2), FUN = round, -1, FUN.VALUE = numeric(1))
@@ -30,7 +30,7 @@ create_raster <- reactive({
     ext,
     ncol = num_columns,
     nrow = num_rows,
-    crs = "+init=epsg:3005"
+    crs = CRS("EPSG:3005")
   )
   output.raster
 })
@@ -71,7 +71,7 @@ trip_raster <- reactive({
       data = trip_data[which(trip_data$Trip == t), ],
       proj4string = CRS("+proj=longlat +datum=WGS84")
     )
-    shp <- spTransform(shp, CRS("+init=epsg:3005"))
+    shp <- spTransform(shp, CRS("EPSG:3005"))
 
     # Calculate rasters for that trip of counts and means per cell
     r.count <- rasterize(
@@ -203,7 +203,7 @@ fixed_site_value <- reactive({
       cbind(fixed_site_long, fixed_site_lat),
       proj4string = CRS("+proj=longlat +datum=WGS84")
     )
-    fs.location <- spTransform(fs.location, CRS("+init=epsg:3005"))
+    fs.location <- spTransform(fs.location, CRS("EPSG:3005"))
 
     # Extract the value of the cell that the fixed site coordinates fall within
     result <- extract(trip_raster(), fs.location)

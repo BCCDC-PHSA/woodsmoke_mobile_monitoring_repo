@@ -23,7 +23,7 @@ removed, the background stops loading. Consider a shared account.
 
 ## Tasks
 
-- [ ] Replace the outdated `+init=epsg:` codes in `reactive_spatial.R`, which
+- [x] Replace the outdated `+init=epsg:` codes in `reactive_spatial.R`, which
   cause a deprecation warning.
 - [ ] Check the app in a browser on R 4.6.2 with the new packages:
   - [ ] The map displays correctly.
