@@ -271,6 +271,15 @@ addLegendCustom <- function(
 }
 
 leaflet_trip_map <- reactive({
+  # Check this before calling any raster functions, which add their own text to
+  # the message
+  validate(
+    need(
+      input$mapchoice != "night" || "Night" %in% in_trip_list()$`Night/Day`,
+      "There are no night trips to map. Night trips have \"Night\" in the Night/Day column of TripList.csv."
+    )
+  )
+
   YlOrBr <- brewer.pal(n = 9, "YlOrBr")[2:9]
   variable <- map_variable()
   legend_label <- ifelse(variable == "Z.DC.log", "Delta C", "PM2.5 Estimate")

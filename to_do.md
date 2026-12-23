@@ -92,7 +92,7 @@ the review. Findings marked "not tested" come from reading the code only.
 - [x] **A blank Start or End time in `TripList.csv` fails**
   (`reactive_load_clean.R`, line 280). The file is still reported as "Uploaded
   correctly." Fix: check the times on upload and show a clear message.
-- [ ] **"Night trips" fails when there are no night trips**
+- [x] **"Night trips" fails when there are no night trips**
   (`reactive_spatial.R`, line 121). Fix: show a clear message.
 - [x] **Aethalometer files without GPS columns give an unclear error**
   (`reactive_load_clean.R`, line 67). Fix: check for 82 columns and name the
