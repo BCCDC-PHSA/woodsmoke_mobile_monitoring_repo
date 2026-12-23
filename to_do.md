@@ -8,6 +8,25 @@ On the "Night trips" map, the concentrations in the legend are calculated from
 all trips, including daytime ones (`pm25_convert` in `reactive_conversions.R`).
 This may be deliberate. Check with someone who knows the method.
 
+For example, in the converted 2017 files, where 7 of the 9 trips in each
+community are at night (calculated 2026-12-23, PM2.5 estimates in μg/m³):
+
+| Community | Z score | Legend now (all trips) | Night trips only |
+| --- | --- | --- | --- |
+| Pemberton | 0 | 9.4 | 9.9 |
+| Pemberton | 1.5 | 35.9 | 42.6 |
+| Whistler | 0 | 7.5 | 7.9 |
+| Whistler | 1.5 | 18.6 | 20.5 |
+
+The daytime trips were cleaner, so the legend reads too low for the night map,
+mostly at the high end. The difference would be larger with more daytime trips.
+Options:
+
+- Use night trips only for the night map's legend. It would then match the trips
+  on the map.
+- Keep using all trips. The legend is then the same on both maps, but it doesn't
+  describe the night trips exactly.
+
 ### Should the maps allow for the lag between the two instruments?
 
 Peaks in the Nephelometer readings come later than the matching peaks in the
