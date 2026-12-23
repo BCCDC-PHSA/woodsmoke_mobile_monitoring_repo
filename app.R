@@ -12,8 +12,6 @@ library(tidyverse)
 library(stringr)
 library(lubridate)
 library(leaflet)
-library(mapview)
-library(webshot)
 select <- dplyr::select
 extract <- raster::extract
 
