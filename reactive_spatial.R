@@ -65,6 +65,12 @@ trip_raster <- reactive({
 
   variable <- map_variable()
 
+  # Leave out trips with no data for this variable, such as trips without a
+  # Nephelometer file, so that they don't count towards the coverage rule below
+  trip_data <- trip_data %>%
+    group_by(Trip) %>%
+    filter(any(!is.na(.data[[variable]])))
+
   # create empty raster stack and loop through individual trips - calculating the average pattern for each trip and storing it as a layer
 
   s <- stack()

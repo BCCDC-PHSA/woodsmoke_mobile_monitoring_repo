@@ -74,10 +74,10 @@ the review. Findings marked "not tested" come from reading the code only.
   are calculated before filtering, but the legend's mean and SD after it.
   Decide which is intended, along with the night map legend question above.
   *Not tested.*
-- [ ] **Trips with no Nephelometer data count towards the 75% coverage rule**
+- [x] **Trips with no Nephelometer data count towards the 75% coverage rule**
   (`reactive_spatial.R`, line 128). The PM2.5 map can lose cells, or fail if
   many trips have no file. Fix: count only trips with data for the mapped
-  variable. *Not tested.*
+  variable.
 - [ ] **Old Nephelometer files can be used while the upload box looks empty**
   (`app.R`, line 240). This can happen after unticking and re-ticking the
   Nephelometer box. Fix: hide the upload box instead of recreating it.
