@@ -417,19 +417,23 @@ leaflet_trip_map <- reactive({
         shapes = c("circle"),
         borders = c("#000000"),
         opacity = 1,
-        labels = paste0(
-          "Mean Z Score = ",
-          fixed_site_z_score,
-          " / ",
-          legend_label,
-          " = ",
-          pm_legend_val,
-          " (",
-          "\u03BC",
-          "g/m",
-          "\u00B3",
-          ")"
-        )
+        labels = if (is.na(fixed_site_z_score)) {
+          "No data at this location"
+        } else {
+          paste0(
+            "Mean Z Score = ",
+            fixed_site_z_score,
+            " / ",
+            legend_label,
+            " = ",
+            pm_legend_val,
+            " (",
+            "\u03BC",
+            "g/m",
+            "\u00B3",
+            ")"
+          )
+        }
       )
   }
 

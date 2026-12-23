@@ -225,6 +225,8 @@ ui <- fluidPage(
               "For each trip, the values from the instruments were converted to Z scores which compares each value to the average of that trip (e.g. a Z score of 0 means that value was equal to the mean of that trip, a Z score of 1 means the value was one standard deviation higher than the mean, and a Z score of -1.5 means the value was one and a half standard deviations less than the mean). The Z scores from all trips were then averaged across the route and this is what is shown in the map. Because these Z scores are calculated on an exponential scale, we show Delta C or PM2.5 concentration estimates on the legend corresponding to what these average Z scores were roughly equal to across the monitoring hours. This is to add context to the shading and make it easier to understand, but remember these are just estimates and are intended to be used to compare two spots on the map rather than taking them as a hard value."
             ),
 
+            div(class = "text-danger", textOutput("fixed_site_note")),
+
             # plotOutput("map")
             leafletOutput("map", height = 750)
           )
@@ -339,6 +341,17 @@ server <- function(input, output) {
     withProgress(message = "Map loading", value = 0.5, {
       currentmap <- leaflet_trip_map()
     })
+  })
+
+  output$fixed_site_note <- renderText({
+    req(input$include_fixed_site)
+    if (is.null(fixed_site_coords())) {
+      paste(
+        "The fixed site monitor isn't shown on the map, because its latitude or",
+        "longitude is blank or outside the range of the GPS data. Check the",
+        "values on the Documentation tab."
+      )
+    }
   })
 
   map_file_name <- function(extension) {

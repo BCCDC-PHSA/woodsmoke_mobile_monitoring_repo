@@ -45,12 +45,12 @@ removed, the background stops loading. Consider a shared account.
   package for the map downloads. It uses Chrome or Chromium instead. This
   means adding packages, and replacing `mapshot` and the workaround in
   `save_map`.
-- [ ] Make it clearer on the Maps tab when a fixed site has no value or isn't
+- [x] Make it clearer on the Maps tab when a fixed site has no value or isn't
   shown:
-  - [ ] A site within the data range, but in a map cell with no data, has "NA"
+  - [x] A site within the data range, but in a map cell with no data, has "NA"
     in the legend (`leaflet_trip_map` in `reactive_spatial.R`). Use wording such
     as "no data at this location".
-  - [ ] A site outside the data range is left off the map, but the reason only
+  - [x] A site outside the data range is left off the map, but the reason only
     shows on the Documentation tab. Show it on the Maps tab too.
 - [ ] Add a way to clear uploaded files, such as a "Clear files" button. At the
   moment, the only ways are to upload different files or reload the page. This
