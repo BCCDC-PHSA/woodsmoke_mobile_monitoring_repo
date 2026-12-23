@@ -1,9 +1,5 @@
 pm25_convert <- reactive({
-  variable <- ifelse(
-    input$include_NEPH & !is.null(input$varchoice),
-    input$varchoice,
-    "Z.DC.log"
-  )
+  variable <- map_variable()
   DF <- data.frame(
     "Value" = c(
       'Monitoring Station',

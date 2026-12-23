@@ -342,21 +342,19 @@ server <- function(input, output) {
     })
   })
 
+  map_file_name <- function(extension) {
+    paste0(
+      in_trip_list()$Community[1],
+      "_Map_",
+      if (map_variable() == "Z.DC.log") "DeltaC" else "PM25",
+      "_",
+      if (input$mapchoice == "night") "NightTrips" else "AllTrips",
+      extension
+    )
+  }
+
   output$downloadPNGMap <- downloadHandler(
-    filename = function() {
-      paste0(
-        in_trip_list()$Community,
-        "_Map_",
-        ifelse(
-          input$varchoice == "Z.DC.log" | is.null(input$varchoice),
-          "DeltaC",
-          "PM25"
-        ),
-        "_",
-        ifelse(input$mapchoice == "night", "NightTrips", "AllTrips"),
-        ".png"
-      )
-    },
+    filename = function() map_file_name(".png"),
 
     content = function(file) {
       save_map(user_leaflet_map(), file)
@@ -364,20 +362,7 @@ server <- function(input, output) {
   )
 
   output$downloadPDFMap <- downloadHandler(
-    filename = function() {
-      paste0(
-        in_trip_list()$Community,
-        "_Map_",
-        ifelse(
-          input$varchoice == "Z.DC.log" | is.null(input$varchoice),
-          "DeltaC",
-          "PM25"
-        ),
-        "_",
-        ifelse(input$mapchoice == "night", "NightTrips", "AllTrips"),
-        ".pdf"
-      )
-    },
+    filename = function() map_file_name(".pdf"),
 
     content = function(file) {
       save_map(user_leaflet_map(), file)

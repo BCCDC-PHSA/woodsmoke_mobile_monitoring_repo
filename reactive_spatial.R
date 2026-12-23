@@ -1,5 +1,15 @@
 # These reactive conductors are related to the spatial analysis and mapping part of the app
 
+# The variable to map. Delta C is used when there is no Nephelometer data, even
+# if PM2.5 was chosen before the Nephelometer box was unticked.
+map_variable <- reactive({
+  if (input$include_NEPH && !is.null(input$varchoice)) {
+    input$varchoice
+  } else {
+    "Z.DC.log"
+  }
+})
+
 create_raster <- reactive({
   xtll <- data.frame(matrix(nrow = 2, ncol = 2), stringsAsFactors = F)
   xtll[1, 1] <- c(min(all_trip_data()$Latitude, na.rm = T) - 0.02) # X min
@@ -53,11 +63,7 @@ trip_raster <- reactive({
         !is.na(Longitude)
     )
 
-  variable <- ifelse(
-    input$include_NEPH & !is.null(input$varchoice),
-    input$varchoice,
-    "Z.DC.log"
-  )
+  variable <- map_variable()
 
   # create empty raster stack and loop through individual trips - calculating the average pattern for each trip and storing it as a layer
 
@@ -266,11 +272,7 @@ addLegendCustom <- function(
 
 leaflet_trip_map <- reactive({
   YlOrBr <- brewer.pal(n = 9, "YlOrBr")[2:9]
-  variable <- ifelse(
-    input$include_NEPH & !is.null(input$varchoice),
-    input$varchoice,
-    "Z.DC.log"
-  )
+  variable <- map_variable()
   legend_label <- ifelse(variable == "Z.DC.log", "Delta C", "PM2.5 Estimate")
   variable_label <- ifelse(
     variable == "Z.DC.log",

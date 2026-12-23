@@ -73,7 +73,7 @@ the review. Findings marked "not tested" come from reading the code only.
 - [ ] **A fixed site outside the data range is still mapped**, with "NA" in the
   legend (`reactive_spatial.R`, line 398). Fix: leave out the marker when the
   coordinates are invalid.
-- [ ] **Downloaded maps can have a missing or wrong variable name**
+- [x] **Downloaded maps can have a missing or wrong variable name**
   (`app.R`, lines 334 and 355). Without Nephelometer data, the name is
   `Golden_Map__AllTrips.png`. Fix: use the same variable check as the map.
 - [x] **Readings are dropped when the GPS position is on a whole minute**
