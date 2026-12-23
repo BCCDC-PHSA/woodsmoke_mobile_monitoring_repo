@@ -8,13 +8,6 @@ On the "Night trips" map, the concentrations in the legend are calculated from
 all trips, including daytime ones (`pm25_convert` in `reactive_conversions.R`).
 This may be deliberate. Check with someone who knows the method.
 
-### What should the latitude and longitude filters start at?
-
-The filter boxes start at 0. Ticking the maximum latitude or minimum longitude
-filter therefore removes all data for BC until a real value is entered.
-Options include starting with an empty box and ignoring the filter until it has
-a value, or starting at the limits of the uploaded data.
-
 ### Who should own the Mapbox account?
 
 The map background uses a public access token tied to one person's Mapbox
@@ -124,6 +117,12 @@ the review. Findings marked "not tested" come from reading the code only.
   the map is ready.
 
 ## Resolved Questions
+
+### What should the latitude and longitude filters start at?
+
+**Decision (2026-12-23):** empty. A filter is ignored until it has a value.
+Before, the boxes started at 0, so ticking the maximum latitude or minimum
+longitude filter removed all data for BC.
 
 ### Should "Night" in the trip list be case-sensitive?
 

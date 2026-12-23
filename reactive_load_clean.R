@@ -436,20 +436,21 @@ all_trip_data <- reactive({
       mutate(Z.DC.log = as.numeric(scale(DC.log, center = T, scale = T)))
   }
 
-  # Remove entries with min/max lat/long if specified
-  if (input$min_lat) {
+  # Remove entries with min/max lat/long if specified. A box that is ticked but
+  # has no value yet is ignored.
+  if (input$min_lat && isTruthy(input$min_lat_num)) {
     trip_df <- trip_df %>%
       filter(Latitude >= input$min_lat_num)
   }
-  if (input$max_lat) {
+  if (input$max_lat && isTruthy(input$max_lat_num)) {
     trip_df <- trip_df %>%
       filter(Latitude <= input$max_lat_num)
   }
-  if (input$min_long) {
+  if (input$min_long && isTruthy(input$min_long_num)) {
     trip_df <- trip_df %>%
       filter(Longitude >= input$min_long_num)
   }
-  if (input$max_long) {
+  if (input$max_long && isTruthy(input$max_long_num)) {
     trip_df <- trip_df %>%
       filter(Longitude <= input$max_long_num)
   }

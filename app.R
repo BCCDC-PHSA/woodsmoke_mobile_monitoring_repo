@@ -187,7 +187,7 @@ ui <- fluidPage(
             "4. Check the box if you want to add the location of a fixed site monitor to the map. Then, enter the latitude and longitude of the fixed site monitor, in decimal degrees with 4+ decimal places."
           ),
           p(
-            "5. If there is some data you wish to exclude from the map based on latitude and longitude, check the appropriate box(es) and enter the value(s) in decimal degrees. If not, leave the values as 0."
+            "5. If there is some data you wish to exclude from the map based on latitude and longitude, check the appropriate box(es) and enter the value(s) in decimal degrees. A checked box has no effect until you enter a value."
           ),
           p(
             "6. Once all of the files have uploaded, click over to the 'Maps' tab. Please be patient while the map loads."
@@ -313,25 +313,33 @@ server <- function(input, output) {
 
   output$min_lat_conditionalInput <- renderUI({
     if (input$min_lat) {
-      numericInput("min_lat_num", "Enter the latitude in decimal degrees:", 0)
+      numericInput("min_lat_num", "Enter the latitude in decimal degrees:", NA)
     }
   })
 
   output$max_lat_conditionalInput <- renderUI({
     if (input$max_lat) {
-      numericInput("max_lat_num", "Enter the latitude in decimal degrees:", 0)
+      numericInput("max_lat_num", "Enter the latitude in decimal degrees:", NA)
     }
   })
 
   output$min_long_conditionalInput <- renderUI({
     if (input$min_long) {
-      numericInput("min_long_num", "Enter the longitude in decimal degrees:", 0)
+      numericInput(
+        "min_long_num",
+        "Enter the longitude in decimal degrees:",
+        NA
+      )
     }
   })
 
   output$max_long_conditionalInput <- renderUI({
     if (input$max_long) {
-      numericInput("max_long_num", "Enter the longitude in decimal degrees:", 0)
+      numericInput(
+        "max_long_num",
+        "Enter the longitude in decimal degrees:",
+        NA
+      )
     }
   })
 
