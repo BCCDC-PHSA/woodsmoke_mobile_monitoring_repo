@@ -52,6 +52,9 @@ removed, the background stops loading. Consider a shared account.
     as "no data at this location".
   - [ ] A site outside the data range is left off the map, but the reason only
     shows on the Documentation tab. Show it on the Maps tab too.
+- [ ] Add a way to clear uploaded files, such as a "Clear files" button. At the
+  moment, the only ways are to upload different files or reload the page. This
+  affects all three upload boxes in `app.R`.
 
 ## Code Review Findings
 
