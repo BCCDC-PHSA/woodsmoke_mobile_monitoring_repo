@@ -286,6 +286,22 @@ map_details <- reactive({
     )
   )
 
+  trips <- in_trip_list()
+  if (input$mapchoice == "night") {
+    trips <- filter(trips, `Night/Day` == "Night")
+  }
+  readings <- filter(all_trip_data(), Trip %in% paste0("Trip", trips$Trip))
+  validate(
+    need(
+      any(
+        !is.na(readings$Latitude) &
+          !is.na(readings$Longitude) &
+          !is.na(readings[[map_variable()]])
+      ),
+      "There is no data to map. If you are using the latitude and longitude filters, check their values on the Documentation tab. Longitudes in BC are negative, such as -116.96."
+    )
+  )
+
   is_delta_c <- map_variable() == "Z.DC.log"
   legend_label <- if (is_delta_c) "Delta C" else "PM2.5 Estimate"
   units <- "(\u03BCg/m\u00B3)"
