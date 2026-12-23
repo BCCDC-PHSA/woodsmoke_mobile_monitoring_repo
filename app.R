@@ -26,6 +26,23 @@ if (is.null(suppressMessages(webshot:::find_phantom()))) {
   webshot::install_phantomjs()
 }
 
+# Save a map as a .png or .pdf file. PhantomJS can't read the settings file of
+# OpenSSL 3, so on Linux it is told to ignore it while the map is being saved.
+save_map <- function(map, file) {
+  if (Sys.info()[["sysname"]] == "Linux") {
+    old_conf <- Sys.getenv("OPENSSL_CONF", unset = NA)
+    Sys.setenv(OPENSSL_CONF = "/dev/null")
+    on.exit(
+      if (is.na(old_conf)) {
+        Sys.unsetenv("OPENSSL_CONF")
+      } else {
+        Sys.setenv(OPENSSL_CONF = old_conf)
+      }
+    )
+  }
+  mapshot(x = map, file = file)
+}
+
 # Load the Neph to PM2.5 conversions data
 load("data/Neph.to.BAM.PM25.Conversions.rdata")
 
@@ -342,7 +359,7 @@ server <- function(input, output) {
     },
 
     content = function(file) {
-      mapshot(x = user_leaflet_map(), file = file)
+      save_map(user_leaflet_map(), file)
     }
   )
 
@@ -363,7 +380,7 @@ server <- function(input, output) {
     },
 
     content = function(file) {
-      mapshot(x = user_leaflet_map(), file = file)
+      save_map(user_leaflet_map(), file)
     }
   )
 

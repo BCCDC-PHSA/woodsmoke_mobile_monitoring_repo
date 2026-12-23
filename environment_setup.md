@@ -16,14 +16,15 @@ The `test_data/` folder is ignored by Git, so it isn't included in the clone.
 
 Install [R](https://cran.r-project.org/) 4.6.2, the version the project uses.
 [rig](https://github.com/r-lib/rig) can install it alongside other versions.
-Then install the libraries that the spatial and graphics packages need:
+Then install pandoc, which the app needs to save maps, and the libraries that
+the spatial and graphics packages need:
 
 ```bash
 sudo apt update
 sudo apt install build-essential libgdal-dev libgeos-dev libproj-dev \
   libudunits2-dev libcairo2-dev libxt-dev libcurl4-openssl-dev libssl-dev \
   libxml2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev \
-  libfribidi-dev libpng-dev libtiff-dev libjpeg-dev
+  libfribidi-dev libpng-dev libtiff-dev libjpeg-dev pandoc
 ```
 
 ## 3. Install the R packages

@@ -25,11 +25,18 @@ removed, the background stops loading. Consider a shared account.
 
 - [x] Replace the outdated `+init=epsg:` codes in `reactive_spatial.R`, which
   cause a deprecation warning.
-- [ ] Check the app in a browser on R 4.6.2 with the new packages:
-  - [ ] The map displays correctly.
-  - [ ] The PNG download works.
-  - [ ] The PDF download works. Both downloads rely on PhantomJS, which is no
-    longer maintained.
+- [x] Check the app in a browser on R 4.6.2 with the new packages. Tested on
+  2026-12-23 with the Golden data in headless Chromium:
+  - [x] The map displays correctly.
+  - [x] The PNG and PDF downloads work. Both failed at first, for two reasons:
+    - PhantomJS can't read the OpenSSL 3 settings file on newer Linux systems.
+      `save_map` in `app.R` now works around this.
+    - Pandoc wasn't found when the app was started from a terminal. It's now
+      in `environment_setup.md`; RStudio includes its own copy.
+- [ ] Replace PhantomJS, which is no longer maintained, with the `webshot2`
+  package for the map downloads. It uses Chrome or Chromium instead. This
+  means adding packages, and replacing `mapshot` and the workaround in
+  `save_map`.
 
 ## Code Review Findings
 
